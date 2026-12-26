@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MotoCare POS - Quản Lý Tiệm Sửa Xe & Phụ Tùng</title>
+  
+  <!-- Google Fonts: Be Vietnam Pro & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons via CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- html2canvas via CDN for PNG Receipt Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            iosBlue: '#007AFF',
+            iosGreen: '#34C759',
+            iosOrange: '#FF9500',
+            iosRed: '#FF3B30',
+            iosIndigo: '#5856D6',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       iOS LIQUID GLASS DESIGN SYSTEM (LIGHT & DARK MODE)
+       ========================================================================== */
+    :root {
+      --bg-gradient-light: radial-gradient(at 0% 0%, #e0e7ff 0px, transparent 50%),
+                           radial-gradient(at 98% 1%, #fce7f3 0px, transparent 50%),
+                           radial-gradient(at 50% 50%, #f0f9ff 0px, transparent 70%),
+                           radial-gradient(at 10% 90%, #dcfce7 0px, transparent 50%),
+                           #f2f4f8;
+      --bg-gradient-dark: radial-gradient(at 0% 0%, #1e1b4b 0px, transparent 55%),
+                          radial-gradient(at 100% 0%, #31102f 0px, transparent 50%),
+                          radial-gradient(at 50% 60%, #0f172a 0px, transparent 75%),
+                          radial-gradient(at 10% 95%, #064e3b 0px, transparent 50%),
+                          #090d16;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      background: var(--bg-gradient-light);
+      background-attachment: fixed;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    html.dark body {
+      background: var(--bg-gradient-dark);
+      background-attachment: fixed;
+    }
+
+    /* Liquid Glass Card Surface */
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    html.dark .liquid-glass {
+      background: rgba(23, 30, 46, 0.65);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.45),
+                  inset 0 1px 0.5px rgba(255, 255, 255, 0.16);
+    }
+
+    /* Liquid Glass Elevated / Modal */
+    .liquid-glass-modal {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(30px) saturate(200%);
+      -webkit-backdrop-filter: blur(30px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+    }
+
+    html.dark .liquid-glass-modal {
+      background: rgba(19, 25, 39, 0.88);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Glass Input */
+    .glass-input {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      transition: all 0.2s ease;
+    }
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #007AFF;
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+      outline: none;
+    }
+    html.dark .glass-input {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+    html.dark .glass-input:focus {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    /* Floating Bottom Navigation Dock */
+    .liquid-dock {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(26px) saturate(200%);
+      -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+    html.dark .liquid-dock {
+      background: rgba(20, 27, 42, 0.8);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6),
+                  inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
+    }
+
+    /* Subtle Active Press Effect */
+    .btn-press {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+    .btn-press:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+
+    /* Tab transition */
+    .tab-view {
+      animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 antialiased selection:bg-blue-500 selection:text-white pb-28">
+
+  <!-- ==========================================================================
+       TOP STICKY HEADER
+       ========================================================================== -->
+  <header class="sticky top-0 z-30 px-3 pt-3 pb-1 max-w-4xl mx-auto">
+    <div class="liquid-glass rounded-3xl px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 shrink-0">
+          <i class="fa-solid fa-wrench text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-shop-name" class="font-bold text-base sm:text-lg truncate leading-tight">Tiệm Sửa Xe Thành Công</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="header-date">Hôm nay</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Quick Sheet Push Button -->
+        <button onclick="pushAllToSheet()" title="Đẩy dữ liệu lên Google Sheet" class="sheet-sync-btn btn-press w-10 h-10 rounded-2xl liquid-glass flex items-center justify-center text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </button>
+        <!-- Quick Backup Button -->
+        <button onclick="exportBackupJSON()" title="Sao lưu dữ liệu (.json)" class="btn-press w-10 h-10 rounded-2xl liquid-glass flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400">
+          <i class="fa-solid fa-download"></i>
+        </button>
+        <!-- Theme Toggle Button -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Chuyển giao diện Sáng/Tối" class="btn-press w-10 h-10 rounded-2xl liquid-glass flex items-center justify-center text-amber-500 dark:text-sky-300">
+          <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================== -->
+  <main class="max-w-4xl mx-auto px-3 pt-3 space-y-5">
+
+    <!-- ========================================================================
+         TAB 1: SẢNH CHÍNH (HOME)
+         ======================================================================== -->
+    <section id="view-home" class="tab-view space-y-4">
+      
+      <!-- KPI Summary Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <!-- Doanh thu hôm nay -->
+        <div class="liquid-glass rounded-3xl p-4 col-span-2 sm:col-span-1 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Doanh thu hôm nay</span>
+            <span class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-sack-dollar"></i>
+            </span>
+          </div>
+          <div id="kpi-today-revenue" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">0 đ</div>
+          <div id="kpi-today-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 hóa đơn đã lập</div>
+        </div>
+
+        <!-- Tổng sản phẩm kho -->
+        <div onclick="switchTab('inventory', 'all')" class="btn-press cursor-pointer liquid-glass rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Phụ tùng kho</span>
+            <span class="w-7 h-7 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </span>
+          </div>
+          <div id="kpi-total-items" class="text-2xl font-extrabold text-slate-800 dark:text-white">0</div>
+          <div class="text-[11px] text-blue-600 dark:text-blue-400 mt-1 font-medium">Xem kho hàng &rarr;</div>
+        </div>
+
+        <!-- Cảnh báo sắp hết hàng -->
+        <div onclick="switchTab('inventory', 'low')" class="btn-press cursor-pointer liquid-glass rounded-3xl p-4 border-amber-400/40 dark:border-amber-500/30">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Sắp hết hàng</span>
+            <span class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </span>
+          </div>
+          <div id="kpi-low-stock" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+          <div class="text-[11px] text-amber-600/90 dark:text-amber-400/90 mt-1 font-medium">Chạm để kiểm tra &rarr;</div>
+        </div>
+      </div>
+
+      <!-- Primary Quick Action Buttons (Large Touch Targets) -->
+      <div class="space-y-3">
+        <!-- Big CTA: Tạo hóa đơn mới -->
+        <button onclick="switchTab('invoice')" class="btn-press w-full rounded-3xl p-5 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 text-white shadow-xl shadow-blue-500/25 flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl shadow-inner">
+              <i class="fa-solid fa-plus"></i>
+            </div>
+            <div class="text-left">
+              <div class="text-lg sm:text-xl font-bold tracking-tight">Tạo hóa đơn mới</div>
+              <div class="text-xs sm:text-sm text-blue-100">Tính tiền nhanh, trừ kho & xuất ảnh PNG</div>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+            <i class="fa-solid fa-chevron-right"></i>
+          </div>
+        </button>
+
+        <!-- Secondary Big Buttons Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchTab('history')" class="btn-press liquid-glass rounded-3xl p-4 sm:p-5 flex flex-col items-start justify-between text-left hover:border-indigo-400/50">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl mb-3">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg">Lịch sử hóa đơn</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Xem doanh thu & in lại PNG</div>
+            </div>
+          </button>
+
+          <button onclick="switchTab('inventory', 'all')" class="btn-press liquid-glass rounded-3xl p-4 sm:p-5 flex flex-col items-start justify-between text-left hover:border-emerald-400/50">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-3">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg">Kho phụ tùng</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Quản lý tồn & cảnh báo hết</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shop Profile Info (Printed on PNG Invoice) -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <i class="fa-solid fa-store"></i>
+            </span>
+            <div>
+              <h2 class="font-bold text-sm sm:text-base">Thông tin tiệm in trên hóa đơn</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Hiển thị ở đầu ảnh hóa đơn PNG xuất cho khách</p>
+            </div>
+          </div>
+          <button onclick="saveShopSettings()" class="btn-press px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-500/20">
+            <i class="fa-solid fa-check mr-1"></i> Lưu thông tin
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tên tiệm / Cửa hàng</label>
+            <input type="text" id="setting-shop-name" placeholder="VD: Tiệm Sửa Xe Thành Công" class="glass-input w-full rounded-xl px-3 py-2 text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Số điện thoại / Zalo</label>
+            <input type="text" id="setting-shop-phone" placeholder="VD: 0905 123 456" class="glass-input w-full rounded-xl px-3 py-2 text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Địa chỉ tiệm</label>
+            <input type="text" id="setting-shop-address" placeholder="VD: 123 Lê Duẩn, Đà Nẵng" class="glass-input w-full rounded-xl px-3 py-2 text-sm font-medium" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Backup, Restore & Google Sheets Sync Section -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-halved text-lg"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base">Sao lưu, Khôi phục & Google Sheet</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Lưu tự động trên máy. <span id="sheet-sync-status" class="font-semibold text-emerald-600 dark:text-emerald-400">Sẵn sàng đồng bộ Sheet</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="exportBackupJSON()" class="btn-press flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-download"></i> Sao lưu (.json)
+            </button>
+            <label class="btn-press flex-1 sm:flex-none cursor-pointer px-4 py-2.5 rounded-2xl liquid-glass border border-slate-300/60 dark:border-slate-600/60 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-white/80 dark:hover:bg-slate-800/80">
+              <i class="fa-solid fa-upload"></i> Khôi phục
+              <input type="file" id="restore-file-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+          <button type="button" onclick="pushAllToSheet()" class="sheet-sync-btn btn-press py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Đẩy lên Sheet
+          </button>
+          <button type="button" onclick="pullAllFromSheet()" class="sheet-sync-btn btn-press py-2.5 px-4 rounded-2xl liquid-glass border border-blue-400/50 text-blue-600 dark:text-sky-400 text-xs font-bold flex items-center justify-center gap-2 hover:bg-blue-500/10">
+            <i class="fa-solid fa-cloud-arrow-down"></i> Kéo từ Sheet
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================
+         TAB 2: TẠO HÓA ĐƠN MỚI (NEW INVOICE)
+         ======================================================================== -->
+    <section id="view-invoice" class="tab-view hidden space-y-4">
+      
+      <!-- Header bar -->
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight">Tạo hóa đơn mới</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Thông tin khách không bắt buộc nhập</p>
+        </div>
+        <button onclick="resetInvoiceForm(true)" class="btn-press px-3 py-2 rounded-2xl liquid-glass text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-right"></i> Làm mới
+        </button>
+      </div>
+
+      <!-- 3 Optional Customer / Vehicle Fields -->
+      <div class="liquid-glass rounded-3xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              <i class="fa-regular fa-user mr-1"></i> Tên khách <span class="font-normal opacity-70">(tùy chọn)</span>
+            </label>
+            <input type="text" id="inv-customer-name" placeholder="Khách lẻ..." class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              <i class="fa-solid fa-motorcycle mr-1"></i> Loại xe <span class="font-normal opacity-70">(tùy chọn)</span>
+            </label>
+            <input type="text" id="inv-vehicle-name" placeholder="VD: Wave Alpha, SH, Exciter..." class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              <i class="fa-solid fa-id-card mr-1"></i> Biển số xe <span class="font-normal opacity-70">(tùy chọn)</span>
+            </label>
+            <input type="text" id="inv-license-plate" placeholder="VD: 43-C1 123.45" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm uppercase font-semibold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items List -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-bold">Danh sách phụ tùng & dịch vụ</span>
+          <span id="inv-item-count-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold">1 mục</span>
+        </div>
+
+        <div id="invoice-items-container" class="space-y-3">
+          <!-- Dynamic invoice rows rendered here -->
+        </div>
+
+        <!-- Add Row Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="addInvoiceRow('stock')" class="btn-press py-3.5 px-4 rounded-2xl border-2 border-dashed border-blue-400/60 dark:border-blue-500/50 text-blue-600 dark:text-sky-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-blue-500/10 transition-colors">
+            <i class="fa-solid fa-box-open text-base"></i> + Thêm dòng từ kho
+          </button>
+          <button type="button" onclick="addInvoiceRow('custom')" class="btn-press py-3.5 px-4 rounded-2xl border-2 border-dashed border-indigo-400/60 dark:border-indigo-500/50 text-indigo-600 dark:text-indigo-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-indigo-500/10 transition-colors">
+            <i class="fa-solid fa-screwdriver-wrench text-base"></i> + Thêm hàng ngoài / Công thợ
+          </button>
+        </div>
+      </div>
+
+      <!-- Total & Submit Action Card -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4 border-blue-400/30">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Tổng thanh toán</span>
+            <span class="text-[11px] text-slate-400">Tự động cộng dồn tất cả dòng</span>
+          </div>
+          <div id="inv-grand-total" class="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-sky-400 tracking-tight">0 đ</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="saveInvoice(false)" class="btn-press py-3.5 px-4 rounded-2xl liquid-glass border border-slate-300/70 dark:border-slate-600 font-bold text-sm flex items-center justify-center gap-2 hover:bg-white/90 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-floppy-disk text-blue-600 dark:text-sky-400"></i> Chỉ lưu hóa đơn
+          </button>
+          <button onclick="saveInvoice(true)" class="btn-press py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-image"></i> Lưu & Xuất ảnh PNG
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================
+         TAB 3: LỊCH SỬ HÓA ĐƠN (HISTORY)
+         ======================================================================== -->
+    <section id="view-history" class="tab-view hidden space-y-4">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight">Lịch sử hóa đơn</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Xem lại doanh thu & xuất lại ảnh hóa đơn PNG</p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="inline-flex p-1 rounded-2xl liquid-glass self-start">
+          <button onclick="setHistoryFilter('today')" id="hist-filter-today" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Hôm nay</button>
+          <button onclick="setHistoryFilter('month')" id="hist-filter-month" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tháng này</button>
+          <button onclick="setHistoryFilter('all')" id="hist-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-blue-600 text-white shadow">Tất cả</button>
+        </div>
+      </div>
+
+      <!-- Revenue Banner -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5 flex items-center justify-between bg-gradient-to-r from-indigo-500/10 via-blue-500/10 to-emerald-500/10">
+        <div>
+          <span id="history-revenue-label" class="text-xs font-medium text-slate-500 dark:text-slate-400">Tổng doanh thu (Tất cả)</span>
+          <div id="history-total-revenue" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">0 đ</div>
+        </div>
+        <div class="text-right">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400 block">Số hóa đơn</span>
+          <span id="history-total-count" class="text-xl font-bold text-blue-600 dark:text-sky-400">0</span>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input type="text" id="history-search" oninput="renderHistory()" placeholder="Tìm theo biển số, tên khách, mã hóa đơn..." class="glass-input w-full rounded-2xl pl-10 pr-4 py-3 text-sm" />
+      </div>
+
+      <!-- Invoices List -->
+      <div id="history-list-container" class="space-y-3">
+        <!-- Rendered via JS -->
+      </div>
+
+    </section>
+
+    <!-- ========================================================================
+         TAB 4: KHO PHỤ TÙNG (INVENTORY)
+         ======================================================================== -->
+    <section id="view-inventory" class="tab-view hidden space-y-4">
+      
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight">Kho phụ tùng</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Quản lý giá bán, tồn kho & ngưỡng cảnh báo</p>
+        </div>
+        <button onclick="openProductModal()" class="btn-press px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-500/25 flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> Thêm phụ tùng
+        </button>
+      </div>
+
+      <!-- Sub-Tabs: Tất cả & Sắp hết hàng -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl liquid-glass">
+        <button onclick="setInventorySubTab('all')" id="inv-subtab-all" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow">
+          Tất cả sản phẩm (<span id="badge-all-count">0</span>)
+        </button>
+        <button onclick="setInventorySubTab('low')" id="inv-subtab-low" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+          <span>Sắp hết hàng</span>
+          <span id="badge-low-count" class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-600 dark:text-amber-400">0</span>
+        </button>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input type="text" id="inventory-search" oninput="renderInventory()" placeholder="Tìm tên phụ tùng trong kho..." class="glass-input w-full rounded-2xl pl-10 pr-4 py-3 text-sm" />
+      </div>
+
+      <!-- Info Note for Low Stock Tab -->
+      <div id="low-stock-note" class="hidden rounded-2xl p-3 bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
+        <i class="fa-solid fa-circle-info mt-0.5 shrink-0"></i>
+        <span>Chỉ hiển thị những món <strong>có cài đặt ngưỡng báo sắp hết</strong> và có số lượng tồn kho &le; ngưỡng đó.</span>
+      </div>
+
+      <!-- Inventory Items List -->
+      <div id="inventory-list-container" class="space-y-3">
+        <!-- Rendered via JS -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       FLOATING BOTTOM NAVIGATION BAR (iOS LIQUID GLASS DOCK)
+       ========================================================================== -->
+  <nav class="fixed bottom-3 left-0 right-0 z-40 px-3 pointer-events-none">
+    <div class="max-w-lg mx-auto liquid-dock rounded-3xl p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
+      <button onclick="switchTab('home')" id="nav-btn-home" class="nav-btn btn-press py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-blue-600 dark:text-sky-400 bg-blue-500/10 dark:bg-sky-400/15 font-bold">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[11px]">Sảnh</span>
+      </button>
+
+      <button onclick="switchTab('invoice')" id="nav-btn-invoice" class="nav-btn btn-press py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium">
+        <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+        <span class="text-[11px]">Hóa đơn mới</span>
+      </button>
+
+      <button onclick="switchTab('history')" id="nav-btn-history" class="nav-btn btn-press py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium">
+        <i class="fa-solid fa-clock-rotate-left text-base"></i>
+        <span class="text-[11px]">Lịch sử</span>
+      </button>
+
+      <button onclick="switchTab('inventory', 'all')" id="nav-btn-inventory" class="nav-btn btn-press relative py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium">
+        <span id="nav-low-dot" class="hidden absolute top-1.5 right-5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900"></span>
+        <i class="fa-solid fa-boxes-stacked text-base"></i>
+        <span class="text-[11px]">Kho hàng</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL 1: THÊM / SỬA PHỤ TÙNG
+       ========================================================================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="liquid-glass-modal w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="product-modal-title" class="text-lg font-extrabold">Thêm phụ tùng mới</h3>
+        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-700/70 flex items-center justify-center text-slate-600 dark:text-slate-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="prod-id" />
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tên phụ tùng <span class="text-rose-500">*</span></label>
+          <input type="text" id="prod-name" placeholder="VD: Nhớt Castrol Power1 1L" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Giá kho / Giá vốn (VNĐ) <span class="text-rose-500">*</span></label>
+            <input type="number" id="prod-price" min="0" step="1000" placeholder="120000" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Số lượng tồn kho <span class="text-rose-500">*</span></label>
+            <input type="number" id="prod-stock" min="0" placeholder="10" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+          <label class="block text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">
+            <i class="fa-solid fa-bell mr-1"></i> Ngưỡng báo sắp hết hàng
+          </label>
+          <input type="number" id="prod-threshold" min="0" placeholder="Để trống nếu không muốn cảnh báo" class="glass-input w-full rounded-xl px-3 py-2 text-sm" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Không bắt buộc — để trống nếu không muốn cảnh báo. Nếu nhập (VD: 3), hệ thống sẽ báo sắp hết khi tồn kho &le; 3.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-2">
+        <button onclick="closeProductModal()" class="btn-press flex-1 py-3 rounded-2xl liquid-glass font-semibold text-sm">Hủy</button>
+        <button onclick="saveProduct()" class="btn-press flex-1 py-3 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-500/25">Lưu phụ tùng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: NHẬP THÊM HÀNG NHANH (+ NHẬP HÀNG)
+       ========================================================================== -->
+  <div id="restock-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="liquid-glass-modal w-full max-w-sm rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Nhập thêm hàng vào kho</h3>
+        <button onclick="closeRestockModal()" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-700/70 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="restock-prod-id" />
+      <div class="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20">
+        <div id="restock-prod-name" class="font-bold text-sm text-blue-700 dark:text-sky-300">Tên sản phẩm</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tồn kho hiện tại: <strong id="restock-current-stock">0</strong></div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1.5">Số lượng nhập thêm</label>
+        <div class="flex items-center gap-2">
+          <button onclick="adjustRestockQty(-1)" class="btn-press w-11 h-11 rounded-2xl liquid-glass font-bold text-lg">-</button>
+          <input type="number" id="restock-qty" min="1" value="5" class="glass-input flex-1 text-center rounded-2xl py-2.5 text-lg font-extrabold" />
+          <button onclick="adjustRestockQty(1)" class="btn-press w-11 h-11 rounded-2xl liquid-glass font-bold text-lg">+</button>
+        </div>
+        <div class="flex justify-center gap-2 mt-2.5">
+          <button onclick="setRestockQty(5)" class="px-3 py-1 rounded-xl liquid-glass text-xs font-semibold">+5</button>
+          <button onclick="setRestockQty(10)" class="px-3 py-1 rounded-xl liquid-glass text-xs font-semibold">+10</button>
+          <button onclick="setRestockQty(20)" class="px-3 py-1 rounded-xl liquid-glass text-xs font-semibold">+20</button>
+        </div>
+      </div>
+
+      <button onclick="confirmRestock()" class="btn-press w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/25">
+        <i class="fa-solid fa-plus-circle mr-1"></i> Xác nhận cộng vào kho
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: XEM TRƯỚC & TẢI ẢNH HÓA ĐƠN PNG
+       ========================================================================== -->
+  <div id="png-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md overflow-y-auto">
+    <div class="liquid-glass-modal w-full max-w-md rounded-3xl p-4 sm:p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-image"></i>
+          </span>
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base">Ảnh hóa đơn PNG</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Sẵn sàng tải về hoặc gửi Zalo cho khách</p>
+          </div>
+        </div>
+        <button onclick="closePngModal()" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-700/70 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Generated Image Display Container -->
+      <div class="max-h-[60vh] overflow-y-auto rounded-2xl border border-slate-300/60 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 p-2 flex justify-center">
+        <div id="png-loading-spinner" class="py-12 text-center text-sm text-slate-500">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
+          <p>Đang tạo ảnh hóa đơn sắc nét...</p>
+        </div>
+        <img id="generated-receipt-img" alt="Hóa đơn PNG" class="hidden w-full h-auto rounded-xl shadow-md" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closePngModal()" class="btn-press py-3 rounded-2xl liquid-glass font-semibold text-sm">Đóng</button>
+        <a id="download-png-link" download="Hoa_Don_Sua_Xe.png" class="btn-press py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-download"></i> Tải ảnh PNG
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 4: XÁC NHẬN TÙY CHỈNH (THAY THẾ CONFIRM/ALERT TRÌNH DUYỆT)
+       ========================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="liquid-glass-modal w-full max-w-sm rounded-3xl p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-circle-question text-lg"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-extrabold text-base">Xác nhận thao tác</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div id="confirm-extra-option" class="hidden p-3 rounded-2xl bg-slate-500/10 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer font-medium">
+          <input type="checkbox" id="confirm-checkbox" checked class="w-4 h-4 rounded text-blue-600" />
+          <span id="confirm-checkbox-label">Hoàn lại số lượng phụ tùng vào kho</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button onclick="closeConfirmModal()" class="btn-press flex-1 py-2.5 rounded-2xl liquid-glass font-semibold text-xs sm:text-sm">Hủy bỏ</button>
+        <button id="confirm-ok-btn" class="btn-press flex-1 py-2.5 rounded-2xl bg-rose-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-500/20">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       TOAST NOTIFICATION CONTAINER
+       ========================================================================== -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- ==========================================================================
+       HIDDEN OFFSCREEN RECEIPT TEMPLATE FOR HTML2CANVAS (CRISP WHITE PAPER)
+       ========================================================================== -->
+  <div class="fixed -left-[9999px] top-0 pointer-events-none">
+    <div id="receipt-capture-area" style="width: 420px; background: #ffffff; color: #0f172a; font-family: 'Be Vietnam Pro', 'Inter', sans-serif; padding: 28px 24px;">
+      <!-- Shop Header -->
+      <div style="text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 14px; margin-bottom: 14px;">
+        <div id="rcp-shop-name" style="font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #0f172a;">TIỆM SỬA XE THÀNH CÔNG</div>
+        <div id="rcp-shop-phone" style="font-size: 13px; font-weight: 600; color: #334155; margin-top: 4px;">SĐT: 0905 123 456</div>
+        <div id="rcp-shop-address" style="font-size: 12px; color: #475569; margin-top: 2px;">ĐC: 123 Lê Duẩn, Đà Nẵng</div>
+      </div>
+
+      <!-- Receipt Title & Meta -->
+      <div style="text-align: center; margin-bottom: 14px;">
+        <div style="font-size: 17px; font-weight: 800; color: #0284c7; letter-spacing: 0.5px;">HÓA ĐƠN SỬA CHỮA & PHỤ TÙNG</div>
+        <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
+          Mã HĐ: <strong id="rcp-code" style="color: #0f172a;">#HD001</strong> &bull; <span id="rcp-date">13/12/2026 14:30</span>
+        </div>
+      </div>
+
+      <!-- Customer & Vehicle Info -->
+      <div id="rcp-customer-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px;">
+        <div id="rcp-row-customer" style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <span style="color: #64748b;">Khách hàng:</span>
+          <strong id="rcp-customer-name" style="color: #0f172a;">Khách lẻ</strong>
+        </div>
+        <div id="rcp-row-vehicle" style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <span style="color: #64748b;">Loại xe:</span>
+          <strong id="rcp-vehicle-name" style="color: #0f172a;">Wave Alpha</strong>
+        </div>
+        <div id="rcp-row-plate" style="display: flex; justify-content: space-between;">
+          <span style="color: #64748b;">Biển số:</span>
+          <strong id="rcp-license-plate" style="color: #0f172a; font-size: 14px;">43-C1 123.45</strong>
+        </div>
+      </div>
+
+      <!-- Line Items Table -->
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px;">
+        <thead>
+          <tr style="border-bottom: 1.5px solid #0f172a; text-align: left;">
+            <th style="padding: 6px 2px; font-weight: 700;">Tên hàng / Dịch vụ</th>
+            <th style="padding: 6px 4px; text-align: center; font-weight: 700; width: 38px;">SL</th>
+            <th style="padding: 6px 2px; text-align: right; font-weight: 700; width: 85px;">Đơn giá</th>
+            <th style="padding: 6px 2px; text-align: right; font-weight: 700; width: 95px;">T.Tiền</th>
+          </tr>
+        </thead>
+        <tbody id="rcp-items-tbody">
+          <!-- Rows injected before capture -->
+        </tbody>
+      </table>
+
+      <!-- Total Section -->
+      <div style="border-top: 2px solid #0f172a; padding-top: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 15px; font-weight: 800; text-transform: uppercase;">Tổng cộng:</span>
+        <span id="rcp-grand-total" style="font-size: 21px; font-weight: 800; color: #dc2626;">0 đ</span>
+      </div>
+
+      <!-- Footer Thank You -->
+      <div style="text-align: center; border-top: 1px dashed #cbd5e1; padding-top: 12px; font-size: 12px; color: #475569;">
+        <div style="font-weight: 700; color: #0f172a; margin-bottom: 2px;">Cảm ơn quý khách đã tin tưởng ủng hộ!</div>
+        <div>Hẹn gặp lại quý khách lần sau.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       APPLICATION JAVASCRIPT LOGIC
+       ========================================================================== -->
+  <script>
+    /**
+     * GOOGLE APPS SCRIPT WEB APP URL
+     */
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwzMzhFQzucfdxStTJ4-prTwzq8F1d2AjVjFktQDVotPPpxbg08fR2yTcALHxCL_xPl/exec';
+
+    /**
+     * STORAGE KEYS & DEFAULT SEED DATA
+     */
+    const STORAGE_KEYS = {
+      INVENTORY: 'motocare_inventory_v1',
+      INVOICES: 'motocare_invoices_v1',
+      SETTINGS: 'motocare_settings_v1',
+      THEME: 'motocare_theme_v1'
+    };
+
+    const DEFAULT_SETTINGS = {
+      shopName: 'Tiệm Sửa Xe Thành Công',
+      shopPhone: '0905 888 999',
+      shopAddress: '123 Đường Số 1, Quận Hải Châu, Đà Nẵng'
+    };
+
+    const DEFAULT_INVENTORY = [
+      { id: 'p1', name: 'Nhớt Castrol Power1 4T 10W-40 (1L)', price: 135000, stock: 12, lowThreshold: 4 },
+      { id: 'p2', name: 'Nhớt Motul 3100 Silver 10W-40 (0.8L)', price: 115000, stock: 3, lowThreshold: 5 },
+      { id: 'p3', name: 'Bố thắng đĩa trước (Honda / Yamaha)', price: 85000, stock: 8, lowThreshold: 3 },
+      { id: 'p4', name: 'Bugi NGK chính hãng', price: 65000, stock: 2, lowThreshold: 3 },
+      { id: 'p5', name: 'Lọc gió xe tay ga (AirBlade / Vision)', price: 95000, stock: 6, lowThreshold: null },
+      { id: 'p6', name: 'Ruột xe (Săm) Casumina 2.50/2.75-17', price: 60000, stock: 15, lowThreshold: null }
+    ];
+
+    /**
+     * GLOBAL APPLICATION STATE
+     */
+    let state = {
+      inventory: [],
+      invoices: [],
+      settings: { ...DEFAULT_SETTINGS },
+      activeTab: 'home',
+      inventorySubTab: 'all', // 'all' | 'low'
+      historyFilter: 'all',   // 'today' | 'month' | 'all'
+      invoiceDraftRows: [],
+      isSyncingSheet: false
+    };
+
+    /**
+     * INITIALIZATION
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadDataFromStorage();
+      updateHeaderDate();
+      populateSettingsInputs();
+      resetInvoiceForm(false);
+      refreshAllUI();
+    });
+
+    /**
+     * GOOGLE SHEETS SYNC HELPERS
+     */
+    function setSheetSyncState(syncing, statusText = null) {
+      state.isSyncingSheet = syncing;
+      document.querySelectorAll('.sheet-sync-btn').forEach(btn => {
+        btn.disabled = syncing;
+      });
+      const statusEl = document.getElementById('sheet-sync-status');
+      if (statusEl) {
+        if (syncing) {
+          statusEl.textContent = statusText || 'Đang đồng bộ Sheet...';
+          statusEl.className = 'font-semibold text-blue-600 dark:text-sky-400';
+        } else {
+          statusEl.textContent = statusText || 'Sẵn sàng đồng bộ Sheet';
+          statusEl.className = 'font-semibold text-emerald-600 dark:text-emerald-400';
+        }
+      }
+    }
+
+    async function pushAllToSheet(silent = false) {
+      if (state.isSyncingSheet) return;
+      setSheetSyncState(true, 'Đang đẩy lên Sheet...');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync_all',
+            invoices: state.invoices,
+            inventory: state.inventory,
+            settings: state.settings
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi ghi Google Sheet');
+        setSheetSyncState(false, 'Đã đồng bộ Sheet');
+        if (!silent) showToast('Đã đẩy dữ liệu lên Google Sheet!', 'success');
+        return data;
+      } catch (err) {
+        console.error('Sheet push error:', err);
+        setSheetSyncState(false, 'Lỗi đồng bộ Sheet');
+        if (!silent) showToast('Không đẩy được lên Sheet: ' + err.message, 'error');
+      }
+    }
+
+    async function pullAllFromSheet() {
+      if (state.isSyncingSheet) return;
+      setSheetSyncState(true, 'Đang kéo từ Sheet...');
+      try {
+        showToast('Đang kéo dữ liệu từ Google Sheet...', 'info');
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=pull`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi đọc Google Sheet');
+
+        if (Array.isArray(data.inventory)) {
+          state.inventory = data.inventory;
+          saveInventoryToStorage();
+        }
+        if (Array.isArray(data.invoices)) {
+          state.invoices = data.invoices;
+          saveInvoicesToStorage();
+        }
+        if (data.settings && Object.keys(data.settings).length > 0) {
+          state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          saveSettingsToStorage();
+        }
+
+        populateSettingsInputs();
+        resetInvoiceForm(false);
+        refreshAllUI();
+        setSheetSyncState(false, 'Đã kéo từ Sheet');
+        showToast('Đã đồng bộ dữ liệu từ Sheet về máy!', 'success');
+      } catch (err) {
+        console.error('Sheet pull error:', err);
+        setSheetSyncState(false, 'Lỗi kéo Sheet');
+        showToast('Không kéo được từ Sheet: ' + err.message, 'error');
+      }
+    }
+
+    async function syncInvoiceToSheet(invoice) {
+      setSheetSyncState(true, 'Đang lưu HĐ lên Sheet...');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upsert_invoice',
+            invoice,
+            inventory: state.inventory
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi lưu hóa đơn lên Sheet');
+        setSheetSyncState(false, 'Đã đồng bộ Sheet');
+      } catch (err) {
+        console.error('Invoice sync error:', err);
+        setSheetSyncState(false, 'Chưa đồng bộ Sheet');
+        showToast('Đã lưu máy, nhưng chưa đồng bộ Sheet được.', 'warning');
+      }
+    }
+
+    async function deleteInvoiceOnSheet(invoiceId) {
+      setSheetSyncState(true, 'Đang xóa HĐ trên Sheet...');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete_invoice',
+            id: invoiceId,
+            inventory: state.inventory
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi xóa hóa đơn trên Sheet');
+        setSheetSyncState(false, 'Đã đồng bộ Sheet');
+      } catch (err) {
+        console.error('Invoice delete sync error:', err);
+        setSheetSyncState(false, 'Chưa đồng bộ Sheet');
+        showToast('Đã xóa trên máy, chưa xóa được trên Sheet.', 'warning');
+      }
+    }
+
+    /**
+     * THEME MANAGEMENT (LIGHT / DARK)
+     */
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function toggleTheme() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isCurrentlyDark);
+    }
+
+    function applyTheme(isDark) {
+      const htmlEl = document.documentElement;
+      const iconEl = document.getElementById('theme-icon');
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        iconEl.className = 'fa-solid fa-sun text-base';
+        localStorage.setItem(STORAGE_KEYS.THEME, 'dark');
+      } else {
+        htmlEl.classList.remove('dark');
+        iconEl.className = 'fa-solid fa-moon text-base';
+        localStorage.setItem(STORAGE_KEYS.THEME, 'light');
+      }
+    }
+
+    /**
+     * STORAGE LOAD & SAVE HELPERS
+     */
+    function loadDataFromStorage() {
+      try {
+        const rawInv = localStorage.getItem(STORAGE_KEYS.INVENTORY);
+        if (rawInv) {
+          state.inventory = JSON.parse(rawInv);
+        } else {
+          state.inventory = [...DEFAULT_INVENTORY];
+          saveInventoryToStorage();
+        }
+
+        const rawInvoices = localStorage.getItem(STORAGE_KEYS.INVOICES);
+        if (rawInvoices) {
+          state.invoices = JSON.parse(rawInvoices);
+        } else {
+          state.invoices = [
+            {
+              id: 'inv_sample_1',
+              code: 'HD-1001',
+              createdAt: new Date().toISOString(),
+              customerName: 'Anh Minh',
+              vehicleName: 'Wave Alpha',
+              licensePlate: '43-C1 567.89',
+              items: [
+                { mode: 'stock', productId: 'p1', name: 'Nhớt Castrol Power1 4T 10W-40 (1L)', price: 135000, qty: 1 },
+                { mode: 'custom', productId: null, name: 'Công thay nhớt & tăng sên', price: 20000, qty: 1 }
+              ],
+              total: 155000
+            }
+          ];
+          saveInvoicesToStorage();
+        }
+
+        const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (rawSettings) {
+          state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
+        }
+      } catch (err) {
+        console.error('Lỗi đọc localStorage:', err);
+        showToast('Không thể đọc dữ liệu cục bộ, đang dùng mặc định.', 'error');
+      }
+    }
+
+    function saveInventoryToStorage() {
+      localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(state.inventory));
+    }
+
+    function saveInvoicesToStorage() {
+      localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(state.invoices));
+    }
+
+    function saveSettingsToStorage() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+    }
+
+    /**
+     * FORMATTING HELPERS
+     */
+    function formatVND(amount) {
+      const num = Number(amount) || 0;
+      return num.toLocaleString('vi-VN') + ' đ';
+    }
+
+    function formatDateTime(isoStr) {
+      const d = new Date(isoStr);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const mins = String(d.getMinutes()).padStart(2, '0');
+      return `${day}/${month}/${year} ${hours}:${mins}`;
+    }
+
+    function isToday(isoStr) {
+      const d = new Date(isoStr);
+      const now = new Date();
+      return d.getDate() === now.getDate() &&
+             d.getMonth() === now.getMonth() &&
+             d.getFullYear() === now.getFullYear();
+    }
+
+    function isThisMonth(isoStr) {
+      const d = new Date(isoStr);
+      const now = new Date();
+      return d.getMonth() === now.getMonth() &&
+             d.getFullYear() === now.getFullYear();
+    }
+
+    function updateHeaderDate() {
+      const now = new Date();
+      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const dayName = days[now.getDay()];
+      const dateStr = `${dayName}, ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      document.getElementById('header-date').textContent = dateStr;
+    }
+
+    function getLowStockItems() {
+      return state.inventory.filter(item => {
+        const hasThreshold = item.lowThreshold !== null && item.lowThreshold !== undefined && item.lowThreshold !== '' && !isNaN(Number(item.lowThreshold));
+        if (!hasThreshold) return false;
+        return Number(item.stock) <= Number(item.lowThreshold);
+      });
+    }
+
+    /**
+     * NAVIGATION & TAB SWITCHING
+     */
+    function switchTab(tabName, subParam = null) {
+      state.activeTab = tabName;
+
+      ['home', 'invoice', 'history', 'inventory'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn btn-press relative py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium';
+      });
+      const activeNav = document.getElementById(`nav-btn-${tabName}`);
+      if (activeNav) {
+        activeNav.className = 'nav-btn btn-press relative py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-blue-600 dark:text-sky-400 bg-blue-500/12 dark:bg-sky-400/15 font-bold';
+      }
+
+      if (tabName === 'inventory') {
+        if (subParam) state.inventorySubTab = subParam;
+        setInventorySubTab(state.inventorySubTab);
+      } else if (tabName === 'invoice') {
+        renderInvoiceRows();
+      } else if (tabName === 'history') {
+        renderHistory();
+      } else if (tabName === 'home') {
+        updateHomeDashboard();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshAllUI() {
+      updateHomeDashboard();
+      renderInventory();
+      renderHistory();
+      renderInvoiceRows();
+    }
+
+    /**
+     * HOME DASHBOARD & SHOP SETTINGS
+     */
+    function populateSettingsInputs() {
+      document.getElementById('header-shop-name').textContent = state.settings.shopName || DEFAULT_SETTINGS.shopName;
+      document.getElementById('setting-shop-name').value = state.settings.shopName || '';
+      document.getElementById('setting-shop-phone').value = state.settings.shopPhone || '';
+      document.getElementById('setting-shop-address').value = state.settings.shopAddress || '';
+    }
+
+    function saveShopSettings() {
+      const name = document.getElementById('setting-shop-name').value.trim() || DEFAULT_SETTINGS.shopName;
+      const phone = document.getElementById('setting-shop-phone').value.trim();
+      const address = document.getElementById('setting-shop-address').value.trim();
+
+      state.settings = { shopName: name, shopPhone: phone, shopAddress: address };
+      saveSettingsToStorage();
+      populateSettingsInputs();
+      showToast('Đã lưu thông tin tiệm sửa xe!', 'success');
+      pushAllToSheet(true);
+    }
+
+    function updateHomeDashboard() {
+      const todayInvoices = state.invoices.filter(inv => isToday(inv.createdAt));
+      const todayRev = todayInvoices.reduce((sum, inv) => sum + Number(inv.total || 0), 0);
+
+      document.getElementById('kpi-today-revenue').textContent = formatVND(todayRev);
+      document.getElementById('kpi-today-count').textContent = `${todayInvoices.length} hóa đơn đã lập`;
+      document.getElementById('kpi-total-items').textContent = state.inventory.length;
+
+      const lowItems = getLowStockItems();
+      document.getElementById('kpi-low-stock').textContent = lowItems.length;
+
+      const navDot = document.getElementById('nav-low-dot');
+      if (lowItems.length > 0) {
+        navDot.classList.remove('hidden');
+      } else {
+        navDot.classList.add('hidden');
+      }
+    }
+
+    /**
+     * INVOICE CREATION LOGIC
+     */
+    function resetInvoiceForm(notify = false) {
+      document.getElementById('inv-customer-name').value = '';
+      document.getElementById('inv-vehicle-name').value = '';
+      document.getElementById('inv-license-plate').value = '';
+      const firstProd = state.inventory.length > 0 ? state.inventory[0] : null;
+      state.invoiceDraftRows = [
+        {
+          rowId: 'row_' + Date.now(),
+          mode: 'stock',
+          productId: firstProd ? firstProd.id : '',
+          name: firstProd ? firstProd.name : '',
+          costPrice: firstProd ? Number(firstProd.price) : 0,
+          price: '',
+          qty: 1
+        }
+      ];
+      renderInvoiceRows();
+      if (notify) showToast('Đã làm mới biểu mẫu hóa đơn', 'info');
+    }
+
+    function addInvoiceRow(mode = 'stock') {
+      const defaultProd = state.inventory.length > 0 ? state.inventory[0] : null;
+      state.invoiceDraftRows.push({
+        rowId: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        mode: mode,
+        productId: mode === 'stock' && defaultProd ? defaultProd.id : '',
+        name: mode === 'stock' && defaultProd ? defaultProd.name : '',
+        costPrice: mode === 'stock' && defaultProd ? Number(defaultProd.price) : 0,
+        price: '',
+        qty: 1
+      });
+      renderInvoiceRows();
+    }
+
+    function removeInvoiceRow(rowId) {
+      if (state.invoiceDraftRows.length <= 1) {
+        showToast('Hóa đơn cần ít nhất 1 dòng tính tiền!', 'warning');
+        return;
+      }
+      state.invoiceDraftRows = state.invoiceDraftRows.filter(r => r.rowId !== rowId);
+      renderInvoiceRows();
+    }
+
+    function switchInvoiceRowMode(rowId, newMode) {
+      const row = state.invoiceDraftRows.find(r => r.rowId === rowId);
+      if (!row || row.mode === newMode) return;
+
+      row.mode = newMode;
+      row.price = '';
+      if (newMode === 'stock') {
+        const firstProd = state.inventory[0];
+        if (firstProd) {
+          row.productId = firstProd.id;
+          row.name = firstProd.name;
+          row.costPrice = Number(firstProd.price);
+        } else {
+          row.productId = '';
+          row.name = '';
+          row.costPrice = 0;
+        }
+      } else {
+        row.productId = '';
+        row.name = '';
+        row.costPrice = 0;
+      }
+      renderInvoiceRows();
+    }
+
+    function onSelectStockProduct(rowId, productId) {
+      const row = state.invoiceDraftRows.find(r => r.rowId === rowId);
+      const prod = state.inventory.find(p => p.id === productId);
+      if (!row) return;
+
+      if (prod) {
+        row.productId = prod.id;
+        row.name = prod.name;
+        row.costPrice = Number(prod.price);
+        row.price = '';
+      } else {
+        row.productId = '';
+        row.name = '';
+        row.costPrice = 0;
+        row.price = '';
+      }
+      renderInvoiceRows();
+    }
+
+    function applyCostPriceToRow(rowId) {
+      const row = state.invoiceDraftRows.find(r => r.rowId === rowId);
+      if (!row || row.mode !== 'stock') return;
+      row.price = Number(row.costPrice) || 0;
+      renderInvoiceRows();
+      showToast('Đã điền nhanh bằng giá kho (hòa vốn)', 'info');
+    }
+
+    function updateInvoiceRowField(rowId, field, value) {
+      const row = state.invoiceDraftRows.find(r => r.rowId === rowId);
+      if (!row) return;
+
+      if (field === 'name') {
+        row.name = value;
+      } else if (field === 'price') {
+        row.price = value === '' ? '' : Math.max(0, Number(value) || 0);
+      } else if (field === 'qty') {
+        row.qty = Math.max(1, parseInt(value, 10) || 1);
+      }
+
+      const numericPrice = row.price === '' ? 0 : (Number(row.price) || 0);
+      const subEl = document.getElementById(`row-sub-${rowId}`);
+      if (subEl) {
+        subEl.textContent = formatVND(numericPrice * row.qty);
+      }
+      updateInvoiceGrandTotal();
+    }
+
+    function stepInvoiceRowQty(rowId, delta) {
+      const row = state.invoiceDraftRows.find(r => r.rowId === rowId);
+      if (!row) return;
+      row.qty = Math.max(1, (Number(row.qty) || 1) + delta);
+      renderInvoiceRows();
+    }
+
+    function updateInvoiceGrandTotal() {
+      const total = state.invoiceDraftRows.reduce((sum, r) => {
+        const p = r.price === '' ? 0 : (Number(r.price) || 0);
+        return sum + p * (Number(r.qty) || 1);
+      }, 0);
+      document.getElementById('inv-grand-total').textContent = formatVND(total);
+      document.getElementById('inv-item-count-badge').textContent = `${state.invoiceDraftRows.length} mục`;
+    }
+
+    function renderInvoiceRows() {
+      const container = document.getElementById('invoice-items-container');
+      if (!container) return;
+
+      container.innerHTML = state.invoiceDraftRows.map((row, idx) => {
+        const isStock = row.mode === 'stock';
+        const selectedProd = isStock ? state.inventory.find(p => p.id === row.productId) : null;
+        const stockWarning = isStock && selectedProd && Number(row.qty) > Number(selectedProd.stock);
+        const costPriceVal = selectedProd ? Number(selectedProd.price) : (Number(row.costPrice) || 0);
+        const numericPrice = row.price === '' ? 0 : (Number(row.price) || 0);
+
+        const optionsHtml = state.inventory.length === 0
+          ? `<option value="">-- Kho đang trống --</option>`
+          : state.inventory.map(p => {
+              const selectedAttr = p.id === row.productId ? 'selected' : '';
+              return `<option value="${p.id}" ${selectedAttr}>${escapeHTML(p.name)} (Tồn kho: ${p.stock})</option>`;
+            }).join('');
+
+        const pricePlaceholder = isStock
+          ? (selectedProd ? `Giá kho: ${costPriceVal.toLocaleString('vi-VN')}đ` : 'Nhập giá bán...')
+          : 'Nhập đơn giá (đ)...';
+
+        return `
+          <div class="liquid-glass rounded-3xl p-3.5 sm:p-4 space-y-3 relative ${!isStock ? 'border-indigo-400/40 dark:border-indigo-500/30' : ''}">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-6 h-6 rounded-lg bg-slate-200/80 dark:bg-slate-700/80 text-xs font-bold flex items-center justify-center">#${idx + 1}</span>
+                
+                <div class="inline-flex p-0.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/90 border border-slate-300/40 dark:border-slate-700">
+                  <button type="button" onclick="switchInvoiceRowMode('${row.rowId}', 'stock')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${isStock ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}">
+                    <i class="fa-solid fa-box-open mr-1"></i>Từ kho
+                  </button>
+                  <button type="button" onclick="switchInvoiceRowMode('${row.rowId}', 'custom')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${!isStock ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}">
+                    <i class="fa-solid fa-screwdriver-wrench mr-1"></i>Ngoài kho / Tự nhập
+                  </button>
+                </div>
+
+                ${!isStock ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Hàng ngoài / Dịch vụ</span>` : ''}
+              </div>
+
+              <button type="button" onclick="removeInvoiceRow('${row.rowId}')" title="Xóa dòng này" class="w-8 h-8 rounded-xl text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition-colors ml-auto">
+                <i class="fa-solid fa-trash-can text-sm"></i>
+              </button>
+            </div>
+
+            <div>
+              ${isStock ? `
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Chọn phụ tùng trong kho (tự động trừ kho khi lưu)</label>
+                <select onchange="onSelectStockProduct('${row.rowId}', this.value)" class="glass-input w-full rounded-2xl px-3 py-2.5 text-sm font-semibold">
+                  ${optionsHtml}
+                </select>
+                ${stockWarning ? `<p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1 font-medium"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Lưu ý: Số lượng xuất (${row.qty}) đang lớn hơn tồn kho (${selectedProd.stock}).</p>` : ''}
+              ` : `
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tên phụ tùng mua ngoài / Công sửa chữa (không trừ kho)</label>
+                <input type="text" value="${escapeHTML(row.name)}" oninput="updateInvoiceRowField('${row.rowId}', 'name', this.value)" placeholder="VD: Tiền công thay nhớt, Đồ mua ngoài, Vá vỏ..." class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium" />
+              `}
+            </div>
+
+            <div class="grid grid-cols-12 gap-2.5 items-start">
+              <div class="col-span-7 sm:col-span-5">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    Đơn giá bán (đ) <span class="text-rose-500">*</span>
+                  </label>
+                  ${isStock && selectedProd ? `
+                    <button type="button" onclick="applyCostPriceToRow('${row.rowId}')" class="text-[10px] font-bold text-blue-600 dark:text-sky-400 hover:underline">
+                      Dùng giá kho
+                    </button>
+                  ` : ''}
+                </div>
+                <input type="number" min="0" step="1000" value="${row.price}" placeholder="${pricePlaceholder}" oninput="updateInvoiceRowField('${row.rowId}', 'price', this.value)" class="glass-input w-full rounded-2xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:font-medium" />
+                ${isStock && selectedProd ? `
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                    Giá gốc kho: <strong>${formatVND(costPriceVal)}</strong> &bull; Nhập giá bán đã cộng lời
+                  </p>
+                ` : ''}
+              </div>
+
+              <div class="col-span-5 sm:col-span-4">
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Số lượng</label>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="stepInvoiceRowQty('${row.rowId}', -1)" class="btn-press w-9 h-9 rounded-xl liquid-glass font-bold text-sm shrink-0">-</button>
+                  <input type="number" min="1" value="${row.qty}" oninput="updateInvoiceRowField('${row.rowId}', 'qty', this.value)" class="glass-input w-full text-center rounded-xl py-2 text-sm font-bold" />
+                  <button type="button" onclick="stepInvoiceRowQty('${row.rowId}', 1)" class="btn-press w-9 h-9 rounded-xl liquid-glass font-bold text-sm shrink-0">+</button>
+                </div>
+              </div>
+
+              <div class="col-span-12 sm:col-span-3 flex sm:flex-col justify-between sm:items-end pt-1.5 sm:pt-5 border-t sm:border-t-0 border-slate-200/60 dark:border-slate-700/60">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Thành tiền</span>
+                <span id="row-sub-${row.rowId}" class="text-sm font-extrabold text-blue-600 dark:text-sky-400">${formatVND(numericPrice * row.qty)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateInvoiceGrandTotal();
+    }
+
+    function saveInvoice(openPngAfter = false) {
+      for (let i = 0; i < state.invoiceDraftRows.length; i++) {
+        const r = state.invoiceDraftRows[i];
+        const itemName = (r.name || '').trim();
+        if (r.mode === 'stock' && !r.productId) {
+          showToast(`Dòng #${i + 1}: Kho đang trống, vui lòng chuyển sang "Ngoài kho / Tự nhập" hoặc thêm hàng vào kho!`, 'error');
+          return;
+        }
+        if (r.mode === 'custom' && !itemName && r.price === '') {
+          continue;
+        }
+        if (r.mode === 'custom' && !itemName) {
+          showToast(`Dòng #${i + 1}: Vui lòng nhập tên hàng ngoài / công thợ!`, 'error');
+          return;
+        }
+        if (r.price === '' || r.price === null || isNaN(Number(r.price))) {
+          const hint = r.mode === 'stock' && r.costPrice ? ` (Giá kho: ${formatVND(r.costPrice)})` : '';
+          showToast(`Dòng #${i + 1} (${itemName}): Vui lòng nhập đơn giá bán${hint}!`, 'warning');
+          return;
+        }
+      }
+
+      const validItems = state.invoiceDraftRows
+        .map(r => ({
+          mode: r.mode,
+          productId: r.mode === 'stock' ? r.productId : null,
+          name: (r.name || '').trim(),
+          price: Math.max(0, Number(r.price) || 0),
+          qty: Math.max(1, parseInt(r.qty, 10) || 1)
+        }))
+        .filter(item => item.name.length > 0);
+
+      if (validItems.length === 0) {
+        showToast('Vui lòng chọn phụ tùng hoặc nhập tên dịch vụ!', 'error');
+        return;
+      }
+
+      const customerName = document.getElementById('inv-customer-name').value.trim();
+      const vehicleName = document.getElementById('inv-vehicle-name').value.trim();
+      const licensePlate = document.getElementById('inv-license-plate').value.trim().toUpperCase();
+      const total = validItems.reduce((sum, it) => sum + it.price * it.qty, 0);
+
+      const nextNum = 1001 + state.invoices.length;
+      const code = `HD-${nextNum}`;
+
+      const newInvoice = {
+        id: 'inv_' + Date.now(),
+        code,
+        createdAt: new Date().toISOString(),
+        customerName,
+        vehicleName,
+        licensePlate,
+        items: validItems,
+        total
+      };
+
+      validItems.forEach(item => {
+        if (item.mode === 'stock' && item.productId) {
+          const prod = state.inventory.find(p => p.id === item.productId);
+          if (prod) {
+            prod.stock = Math.max(0, Number(prod.stock) - Number(item.qty));
+          }
+        }
+      });
+
+      state.invoices.unshift(newInvoice);
+      saveInventoryToStorage();
+      saveInvoicesToStorage();
+      refreshAllUI();
+
+      showToast(`Đã lưu hóa đơn ${code} (${formatVND(total)})!`, 'success');
+      resetInvoiceForm(false);
+      syncInvoiceToSheet(newInvoice);
+
+      if (openPngAfter) {
+        generateReceiptPNG(newInvoice);
+      }
+    }
+
+    /**
+     * PNG RECEIPT GENERATION VIA HTML2CANVAS
+     */
+    async function generateReceiptPNG(invoice) {
+      const modal = document.getElementById('png-preview-modal');
+      const spinner = document.getElementById('png-loading-spinner');
+      const imgEl = document.getElementById('generated-receipt-img');
+      const downloadLink = document.getElementById('download-png-link');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      spinner.classList.remove('hidden');
+      imgEl.classList.add('hidden');
+
+      document.getElementById('rcp-shop-name').textContent = state.settings.shopName || DEFAULT_SETTINGS.shopName;
+      
+      const phoneEl = document.getElementById('rcp-shop-phone');
+      if (state.settings.shopPhone) {
+        phoneEl.style.display = 'block';
+        phoneEl.textContent = `SĐT / Zalo: ${state.settings.shopPhone}`;
+      } else {
+        phoneEl.style.display = 'none';
+      }
+
+      const addrEl = document.getElementById('rcp-shop-address');
+      if (state.settings.shopAddress) {
+        addrEl.style.display = 'block';
+        addrEl.textContent = `ĐC: ${state.settings.shopAddress}`;
+      } else {
+        addrEl.style.display = 'none';
+      }
+
+      document.getElementById('rcp-code').textContent = invoice.code;
+      document.getElementById('rcp-date').textContent = formatDateTime(invoice.createdAt);
+
+      const custName = invoice.customerName || 'Khách lẻ';
+      document.getElementById('rcp-customer-name').textContent = custName;
+
+      const vehRow = document.getElementById('rcp-row-vehicle');
+      if (invoice.vehicleName) {
+        vehRow.style.display = 'flex';
+        document.getElementById('rcp-vehicle-name').textContent = invoice.vehicleName;
+      } else {
+        vehRow.style.display = 'none';
+      }
+
+      const plateRow = document.getElementById('rcp-row-plate');
+      if (invoice.licensePlate) {
+        plateRow.style.display = 'flex';
+        document.getElementById('rcp-license-plate').textContent = invoice.licensePlate;
+      } else {
+        plateRow.style.display = 'none';
+      }
+
+      const tbody = document.getElementById('rcp-items-tbody');
+      tbody.innerHTML = invoice.items.map(it => `
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding: 8px 2px; font-weight: 500; color: #0f172a; line-height: 1.35;">${escapeHTML(it.name)}</td>
+          <td style="padding: 8px 4px; text-align: center; color: #334155;">${it.qty}</td>
+          <td style="padding: 8px 2px; text-align: right; color: #334155;">${Number(it.price).toLocaleString('vi-VN')}</td>
+          <td style="padding: 8px 2px; text-align: right; font-weight: 700; color: #0f172a;">${(it.price * it.qty).toLocaleString('vi-VN')}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('rcp-grand-total').textContent = formatVND(invoice.total);
+
+      try {
+        await new Promise(resolve => setTimeout(resolve, 120));
+        const captureTarget = document.getElementById('receipt-capture-area');
+        const canvas = await html2canvas(captureTarget, {
+          scale: 2.5,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false
+        });
+
+        const dataUrl = canvas.toDataURL('image/png');
+        imgEl.src = dataUrl;
+        downloadLink.href = dataUrl;
+        const safePlate = invoice.licensePlate ? `_${invoice.licensePlate.replace(/[^a-zA-Z0-9]/g, '')}` : '';
+        downloadLink.download = `${invoice.code}${safePlate}.png`;
+
+        spinner.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+      } catch (err) {
+        console.error('Lỗi xuất ảnh PNG:', err);
+        closePngModal();
+        showToast('Có lỗi khi tạo ảnh PNG, vui lòng thử lại!', 'error');
+      }
+    }
+
+    function closePngModal() {
+      const modal = document.getElementById('png-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * INVENTORY MANAGEMENT
+     */
+    function setInventorySubTab(subTab) {
+      state.inventorySubTab = subTab;
+      const btnAll = document.getElementById('inv-subtab-all');
+      const btnLow = document.getElementById('inv-subtab-low');
+      const lowNote = document.getElementById('low-stock-note');
+
+      if (subTab === 'all') {
+        btnAll.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white shadow';
+        btnLow.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5';
+        lowNote.classList.add('hidden');
+      } else {
+        btnAll.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300';
+        btnLow.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-500 text-white shadow flex items-center justify-center gap-1.5';
+        lowNote.classList.remove('hidden');
+      }
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const container = document.getElementById('inventory-list-container');
+      const searchQuery = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
+
+      const lowItems = getLowStockItems();
+      document.getElementById('badge-all-count').textContent = state.inventory.length;
+      document.getElementById('badge-low-count').textContent = lowItems.length;
+
+      let list = state.inventorySubTab === 'low' ? lowItems : state.inventory;
+
+      if (searchQuery) {
+        list = list.filter(p => p.name.toLowerCase().includes(searchQuery));
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-8 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-200/70 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400 text-xl">
+              <i class="fa-solid ${state.inventorySubTab === 'low' ? 'fa-circle-check text-emerald-500' : 'fa-box-open'}"></i>
+            </div>
+            <div class="font-bold text-sm">${state.inventorySubTab === 'low' ? 'Không có phụ tùng nào sắp hết hàng!' : 'Không tìm thấy phụ tùng phù hợp'}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              ${state.inventorySubTab === 'low' ? 'Tất cả mặt hàng có cài ngưỡng cảnh báo đều đang đủ tồn kho.' : 'Bấm "+ Thêm phụ tùng" ở góc trên để thêm mới.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(prod => {
+        const hasThreshold = prod.lowThreshold !== null && prod.lowThreshold !== undefined && prod.lowThreshold !== '';
+        const isLow = hasThreshold && Number(prod.stock) <= Number(prod.lowThreshold);
+
+        return `
+          <div class="liquid-glass rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isLow ? 'border-amber-400/60 dark:border-amber-500/40' : ''}">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">${escapeHTML(prod.name)}</h3>
+                ${isLow ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Sắp hết</span>` : ''}
+              </div>
+              
+              <div class="flex items-center flex-wrap gap-x-4 gap-y-1 text-xs">
+                <span class="font-extrabold text-blue-600 dark:text-sky-400 text-sm">${formatVND(prod.price)}</span>
+                <span class="text-slate-600 dark:text-slate-300">
+                  Tồn kho: <strong class="${isLow ? 'text-amber-600 dark:text-amber-400 text-sm' : 'text-emerald-600 dark:text-emerald-400'}">${prod.stock}</strong>
+                </span>
+                ${hasThreshold ? `<span class="text-slate-400 text-[11px]">Ngưỡng báo: &le; ${prod.lowThreshold}</span>` : `<span class="text-slate-400 text-[11px]">Không báo hết</span>`}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/50 dark:border-slate-700/50">
+              <button onclick="openRestockModal('${prod.id}')" class="btn-press flex-1 sm:flex-none px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Nhập hàng
+              </button>
+              <button onclick="openProductModal('${prod.id}')" title="Sửa" class="btn-press w-9 h-9 rounded-xl liquid-glass text-blue-600 dark:text-sky-400 flex items-center justify-center">
+                <i class="fa-solid fa-pen-to-square text-xs"></i>
+              </button>
+              <button onclick="confirmDeleteProduct('${prod.id}')" title="Xóa" class="btn-press w-9 h-9 rounded-xl liquid-glass text-rose-500 flex items-center justify-center">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProductModal(productId = null) {
+      const modal = document.getElementById('product-modal');
+      const titleEl = document.getElementById('product-modal-title');
+      const idEl = document.getElementById('prod-id');
+      const nameEl = document.getElementById('prod-name');
+      const priceEl = document.getElementById('prod-price');
+      const stockEl = document.getElementById('prod-stock');
+      const threshEl = document.getElementById('prod-threshold');
+
+      if (productId) {
+        const prod = state.inventory.find(p => p.id === productId);
+        if (!prod) return;
+        titleEl.textContent = 'Chỉnh sửa phụ tùng';
+        idEl.value = prod.id;
+        nameEl.value = prod.name;
+        priceEl.value = prod.price;
+        stockEl.value = prod.stock;
+        threshEl.value = (prod.lowThreshold !== null && prod.lowThreshold !== undefined) ? prod.lowThreshold : '';
+      } else {
+        titleEl.textContent = 'Thêm phụ tùng mới';
+        idEl.value = '';
+        nameEl.value = '';
+        priceEl.value = '';
+        stockEl.value = '';
+        threshEl.value = '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => nameEl.focus(), 100);
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('product-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveProduct() {
+      const id = document.getElementById('prod-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const priceRaw = document.getElementById('prod-price').value;
+      const stockRaw = document.getElementById('prod-stock').value;
+      const threshRaw = document.getElementById('prod-threshold').value.trim();
+
+      if (!name) {
+        showToast('Vui lòng nhập tên phụ tùng!', 'error');
+        return;
+      }
+      if (priceRaw === '' || Number(priceRaw) < 0) {
+        showToast('Vui lòng nhập giá bán hợp lệ!', 'error');
+        return;
+      }
+      if (stockRaw === '' || Number(stockRaw) < 0) {
+        showToast('Vui lòng nhập số lượng tồn kho!', 'error');
+        return;
+      }
+
+      const lowThreshold = (threshRaw !== '' && !isNaN(Number(threshRaw))) ? Math.max(0, parseInt(threshRaw, 10)) : null;
+
+      if (id) {
+        const idx = state.inventory.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          state.inventory[idx] = {
+            ...state.inventory[idx],
+            name,
+            price: Number(priceRaw),
+            stock: parseInt(stockRaw, 10),
+            lowThreshold
+          };
+          showToast('Đã cập nhật phụ tùng!', 'success');
+        }
+      } else {
+        state.inventory.unshift({
+          id: 'p_' + Date.now(),
+          name,
+          price: Number(priceRaw),
+          stock: parseInt(stockRaw, 10),
+          lowThreshold
+        });
+        showToast('Đã thêm phụ tùng mới vào kho!', 'success');
+      }
+
+      saveInventoryToStorage();
+      closeProductModal();
+      refreshAllUI();
+      pushAllToSheet(true);
+    }
+
+    function confirmDeleteProduct(productId) {
+      const prod = state.inventory.find(p => p.id === productId);
+      if (!prod) return;
+
+      openConfirmModal({
+        title: 'Xóa phụ tùng khỏi kho?',
+        message: `Bạn có chắc muốn xóa "${prod.name}"? Thao tác này không ảnh hưởng các hóa đơn cũ đã lưu.`,
+        showCheckbox: false,
+        onConfirm: () => {
+          state.inventory = state.inventory.filter(p => p.id !== productId);
+          saveInventoryToStorage();
+          refreshAllUI();
+          showToast('Đã xóa phụ tùng khỏi kho', 'info');
+          pushAllToSheet(true);
+        }
+      });
+    }
+
+    /**
+     * QUICK RESTOCK MODAL
+     */
+    function openRestockModal(productId) {
+      const prod = state.inventory.find(p => p.id === productId);
+      if (!prod) return;
+
+      document.getElementById('restock-prod-id').value = prod.id;
+      document.getElementById('restock-prod-name').textContent = prod.name;
+      document.getElementById('restock-current-stock').textContent = prod.stock;
+      document.getElementById('restock-qty').value = 5;
+
+      const modal = document.getElementById('restock-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRestockModal() {
+      const modal = document.getElementById('restock-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function adjustRestockQty(delta) {
+      const input = document.getElementById('restock-qty');
+      const val = Math.max(1, (parseInt(input.value, 10) || 1) + delta);
+      input.value = val;
+    }
+
+    function setRestockQty(val) {
+      document.getElementById('restock-qty').value = val;
+    }
+
+    function confirmRestock() {
+      const id = document.getElementById('restock-prod-id').value;
+      const addQty = parseInt(document.getElementById('restock-qty').value, 10);
+      if (!addQty || addQty <= 0) {
+        showToast('Số lượng nhập thêm phải lớn hơn 0!', 'error');
+        return;
+      }
+
+      const prod = state.inventory.find(p => p.id === id);
+      if (prod) {
+        prod.stock = Number(prod.stock) + addQty;
+        saveInventoryToStorage();
+        refreshAllUI();
+        showToast(`Đã nhập thêm +${addQty} "${prod.name}" (Tồn mới: ${prod.stock})`, 'success');
+        pushAllToSheet(true);
+      }
+      closeRestockModal();
+    }
+
+    /**
+     * INVOICE HISTORY & RE-EXPORT PNG
+     */
+    function setHistoryFilter(filter) {
+      state.historyFilter = filter;
+      ['today', 'month', 'all'].forEach(f => {
+        const btn = document.getElementById(`hist-filter-${f}`);
+        if (f === filter) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-blue-600 text-white shadow';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-600 dark:text-slate-300';
+        }
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-list-container');
+      const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+
+      let filtered = [...state.invoices];
+
+      if (state.historyFilter === 'today') {
+        filtered = filtered.filter(inv => isToday(inv.createdAt));
+        document.getElementById('history-revenue-label').textContent = 'Doanh thu hôm nay';
+      } else if (state.historyFilter === 'month') {
+        filtered = filtered.filter(inv => isThisMonth(inv.createdAt));
+        document.getElementById('history-revenue-label').textContent = 'Doanh thu tháng này';
+      } else {
+        document.getElementById('history-revenue-label').textContent = 'Tổng doanh thu (Tất cả)';
+      }
+
+      if (query) {
+        filtered = filtered.filter(inv =>
+          (inv.code || '').toLowerCase().includes(query) ||
+          (inv.customerName || '').toLowerCase().includes(query) ||
+          (inv.vehicleName || '').toLowerCase().includes(query) ||
+          (inv.licensePlate || '').toLowerCase().includes(query)
+        );
+      }
+
+      const totalRev = filtered.reduce((sum, inv) => sum + Number(inv.total || 0), 0);
+      document.getElementById('history-total-revenue').textContent = formatVND(totalRev);
+      document.getElementById('history-total-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-8 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-200/70 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400 text-xl">
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div class="font-bold text-sm">Chưa có hóa đơn nào</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Các hóa đơn đã lập sẽ hiển thị tại đây để tra cứu và xuất lại ảnh PNG.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(inv => {
+        const titleParts = [
+          inv.licensePlate ? `<span class="px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-extrabold text-xs">${escapeHTML(inv.licensePlate)}</span>` : '',
+          inv.vehicleName ? `<span class="font-bold text-sm">${escapeHTML(inv.vehicleName)}</span>` : '',
+          inv.customerName ? `<span class="text-xs text-slate-500 dark:text-slate-400">(${escapeHTML(inv.customerName)})</span>` : (!inv.licensePlate && !inv.vehicleName ? `<span class="font-bold text-sm">Khách lẻ</span>` : '')
+        ].filter(Boolean).join(' ');
+
+        const itemsSummary = inv.items.map(it => `
+          <div class="flex items-center justify-between text-xs py-1 border-b border-slate-200/40 dark:border-slate-700/40 last:border-none">
+            <span class="text-slate-700 dark:text-slate-300 truncate pr-2">
+              <span class="font-semibold">${it.qty}x</span> ${escapeHTML(it.name)}
+            </span>
+            <span class="font-semibold shrink-0">${formatVND(it.price * it.qty)}</span>
+          </div>
+        `).join('');
+
+        return `
+          <div class="liquid-glass rounded-3xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-blue-600 dark:text-sky-400">${escapeHTML(inv.code)}</span>
+                  <span class="text-[11px] text-slate-400">&bull; ${formatDateTime(inv.createdAt)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                  ${titleParts}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${formatVND(inv.total)}</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white/40 dark:bg-slate-900/40 px-3 py-2">
+              ${itemsSummary}
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button onclick="confirmDeleteInvoice('${inv.id}')" class="btn-press px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 flex items-center gap-1.5">
+                <i class="fa-solid fa-trash-can"></i> Xóa
+              </button>
+              <button onclick="reExportInvoicePNG('${inv.id}')" class="btn-press px-3.5 py-2 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 text-blue-700 dark:text-sky-300 text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-image"></i> Xuất lại ảnh PNG
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function reExportInvoicePNG(invoiceId) {
+      const inv = state.invoices.find(i => i.id === invoiceId);
+      if (inv) {
+        generateReceiptPNG(inv);
+      }
+    }
+
+    function confirmDeleteInvoice(invoiceId) {
+      const inv = state.invoices.find(i => i.id === invoiceId);
+      if (!inv) return;
+
+      const hasStockItems = inv.items.some(it => it.mode === 'stock' && it.productId);
+
+      openConfirmModal({
+        title: `Xóa hóa đơn ${inv.code}?`,
+        message: `Hóa đơn trị giá ${formatVND(inv.total)} sẽ bị xóa khỏi lịch sử doanh thu.`,
+        showCheckbox: hasStockItems,
+        checkboxLabel: 'Hoàn trả số lượng phụ tùng về lại kho hàng',
+        onConfirm: (restoreStock) => {
+          if (restoreStock && hasStockItems) {
+            inv.items.forEach(it => {
+              if (it.mode === 'stock' && it.productId) {
+                const prod = state.inventory.find(p => p.id === it.productId);
+                if (prod) {
+                  prod.stock = Number(prod.stock) + Number(it.qty);
+                }
+              }
+            });
+            saveInventoryToStorage();
+          }
+          state.invoices = state.invoices.filter(i => i.id !== invoiceId);
+          saveInvoicesToStorage();
+          refreshAllUI();
+          showToast(`Đã xóa hóa đơn ${inv.code}`, 'info');
+          deleteInvoiceOnSheet(invoiceId);
+        }
+      });
+    }
+
+    /**
+     * BACKUP & RESTORE (.JSON)
+     */
+    function exportBackupJSON() {
+      try {
+        const backupPayload = {
+          app: 'MotoCare_POS',
+          version: '1.0',
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          inventory: state.inventory,
+          invoices: state.invoices
+        };
+
+        const jsonStr = JSON.stringify(backupPayload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+
+        const now = new Date();
+        const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `SaoLuu_TiemSuaXe_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('Đã tải xuống file sao lưu .json!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi khi xuất file sao lưu!', 'error');
+      }
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.inventory) || !Array.isArray(parsed.invoices)) {
+            throw new Error('Cấu trúc file sao lưu không hợp lệ.');
+          }
+
+          openConfirmModal({
+            title: 'Khôi phục dữ liệu từ file?',
+            message: `File chứa ${parsed.inventory.length} phụ tùng và ${parsed.invoices.length} hóa đơn. Dữ liệu hiện tại trên trình duyệt sẽ được thay thế.`,
+            showCheckbox: false,
+            onConfirm: () => {
+              state.inventory = parsed.inventory;
+              state.invoices = parsed.invoices;
+              if (parsed.settings) {
+                state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+              }
+              saveInventoryToStorage();
+              saveInvoicesToStorage();
+              saveSettingsToStorage();
+              populateSettingsInputs();
+              resetInvoiceForm(false);
+              refreshAllUI();
+              showToast('Khôi phục dữ liệu thành công!', 'success');
+            }
+          });
+        } catch (err) {
+          showToast('File .json không hợp lệ hoặc bị lỗi!', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * CUSTOM CONFIRMATION MODAL & TOAST NOTIFICATIONS
+     */
+    let currentConfirmCallback = null;
+
+    function openConfirmModal({ title, message, showCheckbox = false, checkboxLabel = '', onConfirm }) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+
+      const extraBox = document.getElementById('confirm-extra-option');
+      const checkbox = document.getElementById('confirm-checkbox');
+      if (showCheckbox) {
+        extraBox.classList.remove('hidden');
+        checkbox.checked = true;
+        document.getElementById('confirm-checkbox-label').textContent = checkboxLabel;
+      } else {
+        extraBox.classList.add('hidden');
+      }
+
+      currentConfirmCallback = onConfirm;
+
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const isChecked = document.getElementById('confirm-checkbox').checked;
+      if (typeof currentConfirmCallback === 'function') {
+        currentConfirmCallback(isChecked);
+      }
+      closeConfirmModal();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-600 text-white shadow-emerald-500/30',
+        error: 'bg-rose-600 text-white shadow-rose-500/30',
+        warning: 'bg-amber-500 text-white shadow-amber-500/30',
+        info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-slate-900/20'
+      };
+
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+
+      toast.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-0 opacity-100`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHTML(message)}</span>`;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
